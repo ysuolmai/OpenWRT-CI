@@ -76,3 +76,8 @@ CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_sx_7981r128=y
 #内核调整
 CONFIG_PACKAGE_kmod-cryptodev=y
 CONFIG_PACKAGE_kmod-tls=y
+
+# Realtek RTL8156 on boards with USB host ports
+CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_cmcc_rax3000m="kmod-usb-net-rtl8152"
+CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_nokia_ea0326gmp="kmod-usb-net-rtl8152"
+CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_sx_7981r128="kmod-usb-net-rtl8152"

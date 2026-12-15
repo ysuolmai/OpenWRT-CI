@@ -24,6 +24,12 @@ with tempfile.TemporaryDirectory() as root:
             # Simulate defaults/cache/upstream enabling every device.
             initial = [f"{prefix}{device}=y" for device in ordinary | emmc | {"new_upstream_device"}]
             initial += ["CONFIG_TARGET_ALL_PROFILES=y", "CONFIG_PACKAGE_luci=y"]
+            extra_packages = (
+                'CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_jdcloud_re-cs-07='
+                '"kmod-usb-net-rtl8152"'
+            )
+            if "jdcloud_re-cs-07" in expected:
+                initial.append(extra_packages)
             config.write_text("\n".join(initial) + "\n")
             whitelist.run("apply", variant, config)
             whitelist.run("check", variant, config)
@@ -32,6 +38,8 @@ with tempfile.TemporaryDirectory() as root:
                 f"{prefix}{device}=y" for device in expected
             }
             assert "CONFIG_PACKAGE_luci=y" in lines
+            if "jdcloud_re-cs-07" in expected:
+                assert extra_packages in lines
             result = config.read_text()
             for invalid in (
                 result + f"{prefix}new_upstream_device=y\n",

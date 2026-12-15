@@ -39,7 +39,7 @@ def run(mode, variant, path):
     if mode == "apply":
         # Explicitly disable every other profile, including newly added devices.
         lines = [line for line in lines if not re.match(
-            r"(?:# )?CONFIG_TARGET_(?:DEVICE_|ALL_PROFILES(?:=| ))", line
+            r"(?:# )?CONFIG_TARGET_(?:DEVICE_(?!PACKAGES_)|ALL_PROFILES(?:=| ))", line
         )]
         lines.append("# CONFIG_TARGET_ALL_PROFILES is not set")
         lines.extend(

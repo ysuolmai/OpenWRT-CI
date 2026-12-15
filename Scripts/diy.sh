@@ -615,6 +615,15 @@ if [[ $WRT_CONFIG == *"WIFI-NO"* ]]; then
     provided_config_lines+=("CONFIG_PACKAGE_hostapd-common=n" "CONFIG_PACKAGE_wpad-openssl=n")
 fi
 
+if [[ "$WRT_CONFIG" == IPQ60XX-*WIFI-NO ]]; then
+    # RE-CS-07 needs these packages even when the Wi-Fi-free profile prunes USB.
+    provided_config_lines+=(
+        "CONFIG_PACKAGE_kmod-usb3=m"
+        "CONFIG_PACKAGE_kmod-usb-dwc3-qcom=m"
+        "CONFIG_PACKAGE_kmod-usb-net-rtl8152=m"
+    )
+fi
+
 if [[ "$WRT_CONFIG" != *"EMMC"* && "$WRT_CONFIG" == *"WIFI-NO"* ]]; then
     sed -i -E \
         -e 's/[[:space:]]*kmod-[^[:space:]]*usb[^[:space:]]*//g' \
