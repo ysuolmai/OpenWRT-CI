@@ -232,8 +232,19 @@ jobs:
           if [[ "$WRT_CONFIG" == IPQ60XX-* ]]; then
             # Apply after metadata generation, so even new upstream devices are disabled.
             python3 "$GITHUB_WORKSPACE/Scripts/qca-device-whitelist.py" apply "$WRT_CONFIG" .config
+            # Device package options only become visible once the profiles are selected.
+            sed -i '/^CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_/d' .config
+            grep '^CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" >> .config || true
             make defconfig -j$(nproc)
             python3 "$GITHUB_WORKSPACE/Scripts/qca-device-whitelist.py" check "$WRT_CONFIG" .config
+            while IFS= read -r PACKAGE_CONFIG; do
+              DEVICE="${PACKAGE_CONFIG%%=*}"
+              DEVICE="${DEVICE/CONFIG_TARGET_DEVICE_PACKAGES_/CONFIG_TARGET_DEVICE_}"
+              if grep -Fqx "$DEVICE=y" .config && ! grep -Fqx "$PACKAGE_CONFIG" .config; then
+                echo "::error::Device packages were dropped by defconfig: $PACKAGE_CONFIG"
+                exit 1
+              fi
+            done < <(grep '^CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" || true)
           fi
           make clean -j$(nproc)
           df -h /
