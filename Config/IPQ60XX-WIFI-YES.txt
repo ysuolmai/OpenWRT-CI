@@ -2,3 +2,6 @@
 CONFIG_TARGET_qualcommax=y
 CONFIG_TARGET_qualcommax_ipq60xx=y
 #设备白名单由 Scripts/qca-device-whitelist.py 统一管理
+
+# RE-SS-01 USB 3.0 and Realtek RTL8156
+CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_jdcloud_re-ss-01="kmod-usb3 kmod-usb-dwc3-qcom kmod-usb-net-rtl8152"

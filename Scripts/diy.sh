@@ -616,7 +616,7 @@ if [[ $WRT_CONFIG == *"WIFI-NO"* ]]; then
 fi
 
 if [[ "$WRT_CONFIG" == IPQ60XX-*WIFI-NO ]]; then
-    # RE-CS-07 needs these packages even when the Wi-Fi-free profile prunes USB.
+    # The JDCloud images need these packages even when WIFI-NO prunes USB.
     provided_config_lines+=(
         "CONFIG_PACKAGE_kmod-usb3=m"
         "CONFIG_PACKAGE_kmod-usb-dwc3-qcom=m"
