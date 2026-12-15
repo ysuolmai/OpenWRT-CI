@@ -1,0 +1,40 @@
+#!/bin/sh /etc/rc.common
+# Opt-in for RE-CS-07 with fw4 disabled. Install as /etc/init.d/nss-usb-bridge
+# and run /etc/init.d/nss-usb-bridge enable, then start. Stop before starting fw4.
+START=99
+STOP=10
+
+stop() {
+    if nft list table bridge nss_usb_bridge >/dev/null 2>&1; then
+        nft delete table bridge nss_usb_bridge
+    fi
+}
+
+start() {
+    [ "$(cat /tmp/sysinfo/board_name)" = jdcloud,re-cs-07 ] || return 1
+    if /etc/init.d/firewall enabled || nft list table inet fw4 >/dev/null 2>&1; then
+        stop
+        return 0
+    fi
+    [ -d /sys/class/net/br-lan/brif/eth1 ] &&
+        [ -d /sys/class/net/br-lan/brif/lan3 ] &&
+        grep -q '^eth1 .* nodes ' /sys/kernel/debug/39000000.nss/redir || return 1
+
+    # Replace only our own table, in a single nft transaction.
+    nft -f - <<'EOF'
+add table bridge nss_usb_bridge
+delete table bridge nss_usb_bridge
+table bridge nss_usb_bridge {
+    flowtable fb {
+        hook ingress priority 0;
+        devices = { eth1, lan3 };
+        counter;
+        flags offload;
+    }
+    chain forward {
+        type filter hook forward priority 2147483647; policy accept;
+        meta ibrname "br-lan" iifname { "eth1", "lan3" } oifname { "eth1", "lan3" } meta l4proto { tcp, udp } ct state established counter flow offload @fb
+    }
+}
+EOF
+}
