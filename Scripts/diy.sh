@@ -873,6 +873,11 @@ sed -ri \'/check_signature/s@^[^#]@#&@\' /etc/opkg.conf\n" "package/emortal/defa
 
 install -Dm755 "${GITHUB_WORKSPACE}/Scripts/99_dropbear_setup.sh" "package/base-files/files/etc/uci-defaults/99_dropbear_setup"
 install -Dm755 "${GITHUB_WORKSPACE}/Scripts/99_wan_luci.sh" "package/base-files/files/etc/uci-defaults/99_wan_luci"
+if [[ "$WRT_CONFIG" == IPQ60XX-*WIFI-NO ]]; then
+    install -Dm755 "${GITHUB_WORKSPACE}/Scripts/nss-usb-bridge.init" "package/base-files/files/etc/init.d/nss-usb-bridge" || exit 1
+    install -Dm644 "${GITHUB_WORKSPACE}/Scripts/nss-usb-bridge.hotplug" "package/base-files/files/etc/hotplug.d/iface/95-nss-usb-bridge" || exit 1
+fi
+
 
 find ./ -name "getifaddr.c" -exec sed -i 's/return 1;/return 0;/g' {} \;
 

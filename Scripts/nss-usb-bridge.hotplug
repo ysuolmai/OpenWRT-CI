@@ -1,0 +1,9 @@
+# netifd has applied the new bridge membership by the time LAN comes up.
+case "$INTERFACE:$ACTION" in
+    lan:ifup|lan:ifupdate|wan:ifup)
+        if /etc/init.d/nss-usb-bridge enabled; then
+            /etc/init.d/nss-usb-bridge start
+        fi
+        ;;
+    lan:ifdown) /etc/init.d/nss-usb-bridge stop ;;
+esac

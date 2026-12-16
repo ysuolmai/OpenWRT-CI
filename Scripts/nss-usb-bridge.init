@@ -1,6 +1,5 @@
 #!/bin/sh /etc/rc.common
-# Opt-in for RE-CS-07 with fw4 disabled. Install as /etc/init.d/nss-usb-bridge
-# and run /etc/init.d/nss-usb-bridge enable, then start. Stop before starting fw4.
+# Accelerate only the tested RE-CS-07 LAN path when fw4 has no bridge table.
 START=99
 STOP=10
 
@@ -11,14 +10,15 @@ stop() {
 }
 
 start() {
-    [ "$(cat /tmp/sysinfo/board_name)" = jdcloud,re-cs-07 ] || return 1
-    if /etc/init.d/firewall enabled || nft list table inet fw4 >/dev/null 2>&1; then
+    [ "$(cat /tmp/sysinfo/board_name)" = jdcloud,re-cs-07 ] || return 0
+    # Membership follows netifd, regardless of link speed or carrier.
+    if [ ! -d /sys/class/net/br-lan/brif/eth1 ] ||
+       [ ! -d /sys/class/net/br-lan/brif/lan3 ] ||
+       ! grep -qs '^eth1 .* nodes ' /sys/kernel/debug/39000000.nss/redir ||
+       nft list flowtable bridge fw4 fb >/dev/null 2>&1; then
         stop
-        return 0
+        return
     fi
-    [ -d /sys/class/net/br-lan/brif/eth1 ] &&
-        [ -d /sys/class/net/br-lan/brif/lan3 ] &&
-        grep -q '^eth1 .* nodes ' /sys/kernel/debug/39000000.nss/redir || return 1
 
     # Replace only our own table, in a single nft transaction.
     nft -f - <<'EOF'
